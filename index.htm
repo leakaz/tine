@@ -1,0 +1,71 @@
+<!DOCTYPE HTML>
+
+<html>
+
+<head>
+  <title>Google Fonts</title>
+  <link rel="stylesheet" type="text/css" href="style.css" />
+  <script src="lib.js"></script>  
+  <script src="list.js"></script>
+  <script src="jquery.min.js"></script>  
+  <script>
+  var maxFont = 0;
+  var fontSize = getQueryString()["size"];
+  var fontSubset = getQueryString()["subset"];
+  var fontFavorites = getQueryString()["favorites"];
+  var fontFilter = getQueryString()["filter"];
+
+  function loadMoreFonts(start) {
+    maxFont = start + 15;
+    for (var i = start; ((i < maxFont) && (i < myGoogleFonts.items.length)); i++) {
+      if ((myGoogleFonts.items[i].family != '') &&
+          ((fontSubset == undefined) || (myGoogleFonts.items[i].subsets.indexOf(fontSubset) >= 0 )) &&
+          ((fontFilter == undefined) || (myGoogleFonts.items[i].family.toLowerCase().indexOf(fontFilter) >= 0 )) &&
+          ((fontFavorites == undefined) || (fontFavorites.split(",").indexOf(myGoogleFonts.items[i].family) >= 0))
+         ) {
+      var element = document.createElement('link');
+      element.href = 'http://fonts.googleapis.com/css?family=' + myGoogleFonts.items[i].family;
+      /* If no normal weight exists */
+      if (myGoogleFonts.items[i].variants.indexOf('regular') < 0) {
+        element.href = element.href + ':' + myGoogleFonts.items[i].variants[0];
+      }
+      element.rel = 'stylesheet';
+      element.type = 'text/css';
+      document.body.appendChild(element);
+      var element = document.createElement('div');
+      element.className = 'font';
+      element.style.fontFamily = myGoogleFonts.items[i].family;
+      /* If no normal weight exists */
+      if (myGoogleFonts.items[i].variants.indexOf('regular') < 0) {
+        element.style.fontWeight = myGoogleFonts.items[i].variants[0];
+      }
+      element.innerHTML = myGoogleFonts.items[i].family;
+      document.body.appendChild(element);
+      } else {
+        maxFont = maxFont + 1;
+      }
+    }
+    $('.font').click(function () {
+       var font = this.style.fontFamily.replace(/['"]/g, "");
+       console.log('font:' + font);       
+       self.location = 'font.htm?size=' + fontSize + '&name=' + encodeURIComponent(font) + '&check=' + this.style.fontWeight;
+    });        
+  }
+  $(window).on("scroll resize", function() {
+     if($(window).scrollTop() + $(window).height() == $(document).height()) {
+       loadMoreFonts(maxFont);
+     }
+  });
+  </script>
+</head>
+
+<body>
+<script>
+if (fontSize != '') {
+  document.body.style.fontSize = fontSize;
+}
+loadMoreFonts(0); 
+</script>
+</body>
+
+</html>
